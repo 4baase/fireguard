@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "fireguard",
+	"version": "${version}",
+	"name": "FireGuard",
+	"description": "Stops selected players from picking up, crafting or using TNT, flint and steel and other fire/explosive items. Toggle per player with /fireguard.",
+	"authors": ["FireGuard"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.fireguard.FireGuard"]
+	},
+	"mixins": ["fireguard.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
