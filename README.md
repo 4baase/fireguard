@@ -54,11 +54,15 @@ Put `build/libs/fireguard-1.0.0.jar` and Fabric API in the server's `mods/` fold
   `mobGriefing false` (creepers/ghasts don't break blocks; also affects endermen, villagers, ...).
 
 ## Releasing a new version
-GitHub Actions builds the mod on every push. To publish a release with the jar attached:
-```bash
-git tag v1.2.0
-git push origin v1.2.0
-```
+GitHub Actions builds the mod on every push. To publish a release with the jar attached, either:
+- on GitHub, go to Releases -> "Draft a new release", create a new tag like `v1.2.0`, and click Publish
+  (the jar is attached automatically a couple of minutes later), or
+- push a tag from your computer:
+  ```bash
+  git tag v1.2.0
+  git push origin v1.2.0
+  ```
+
 The tag sets the version (the jar becomes `fireguard-1.2.0.jar`), so you don't need to edit
 `gradle.properties` for it. Builds from normal pushes appear under the Actions tab as downloadable artifacts.
 

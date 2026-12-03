@@ -2,11 +2,14 @@ name: Build and release
 
 # - Every push to main and every pull request: build the mod and attach the jar to the run
 #   (Actions tab -> the run -> "Artifacts").
-# - Pushing a tag like v1.2.0: build with version 1.2.0 and publish a GitHub release with the jar.
+# - Publishing a release on GitHub with a tag like v1.2.0 (or pushing that tag): build with
+#   version 1.2.0 and attach the jar to the release (creating the release if needed).
 on:
   push:
     branches: [main]
     tags: ['v*']
+  release:
+    types: [published]
   pull_request:
   workflow_dispatch:
 
@@ -49,7 +52,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "build/libs/fireguard-${{ steps.version.outputs.version }}.jar" \
-            --title "FireGuard ${{ steps.version.outputs.version }}" \
-            --generate-notes
+          jar="build/libs/fireguard-${{ steps.version.outputs.version }}.jar"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --title "FireGuard ${{ steps.version.outputs.version }}" --generate-notes || true
+          fi
+          gh release upload "$GITHUB_REF_NAME" "$jar" --clobber
