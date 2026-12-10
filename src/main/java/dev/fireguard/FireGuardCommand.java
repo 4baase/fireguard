@@ -1,13 +1,15 @@
 package dev.fireguard;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -38,7 +40,7 @@ public final class FireGuardCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("fireguard")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("restrict").then(players((cfg, p) -> {
 					cfg.exemptPlayers.remove(p.id().toString());
 					cfg.restrictedPlayers.put(p.id().toString(), p.name());
@@ -53,19 +55,19 @@ public final class FireGuardCommand {
 				}, "now follows the default")))
 				.then(Commands.literal("check").then(Commands.argument("players", GameProfileArgument.gameProfile())
 						.executes(FireGuardCommand::check)))
-				.then(Commands.literal("default").then(Commands.argument("restricted", BoolArgumentType.bool())
+				.then(Commands.literal("default").then(Commands.argument("restricted", BooleanArgument.bool())
 						.executes(ctx -> {
-							FireGuard.config.restrictByDefault = BoolArgumentType.getBool(ctx, "restricted");
+							FireGuard.config.restrictByDefault = BooleanArgument.getBool(ctx, "restricted");
 							FireGuard.config.save();
 							ctx.getSource().sendSuccess(() -> Component.literal("Players are now "
 									+ (FireGuard.config.restrictByDefault ? "restricted" : "unrestricted") + " by default"), true);
 							return 1;
 						})))
-				.then(Commands.literal("set").then(Commands.argument("option", StringArgumentType.word())
-						.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(toggleNames(), builder))
-						.then(Commands.argument("value", BoolArgumentType.bool()).executes(ctx -> {
-							String option = StringArgumentType.getString(ctx, "option");
-							boolean value = BoolArgumentType.getBool(ctx, "value");
+				.then(Commands.literal("set").then(Commands.argument("option", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(toggleNames(), builder)))
+						.then(Commands.argument("value", BooleanArgument.bool()).executes(ctx -> {
+							String option = StringArgument.getString(ctx, "option");
+							boolean value = BooleanArgument.getBool(ctx, "value");
 							Field field = toggle(option);
 							if (field == null) {
 								ctx.getSource().sendFailure(Component.literal("Unknown option: " + option
@@ -83,11 +85,11 @@ public final class FireGuardCommand {
 						}))))
 				.then(Commands.literal("list").executes(FireGuardCommand::list))
 				.then(Commands.literal("item")
-						.then(Commands.literal("add").then(Commands.argument("item", StringArgumentType.greedyString())
-								.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-										BuiltInRegistries.ITEM.keySet().stream().map(Identifier::toString), builder))
+						.then(Commands.literal("add").then(Commands.argument("item", StringArgument.greedyString())
+								.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(
+										BuiltInRegistries.ITEM.keySet().stream().map(Identifier::toString), builder)))
 								.executes(ctx -> {
-									String item = StringArgumentType.getString(ctx, "item").trim();
+									String item = StringArgument.getString(ctx, "item").trim();
 									boolean tag = item.startsWith("#");
 									Identifier id = Identifier.tryParse(tag ? item.substring(1) : item);
 									if (id == null || (!tag && !BuiltInRegistries.ITEM.containsKey(id))) {
@@ -105,10 +107,10 @@ public final class FireGuardCommand {
 									ctx.getSource().sendSuccess(() -> Component.literal("Added " + entry + " to restricted items"), true);
 									return 1;
 								})))
-						.then(Commands.literal("remove").then(Commands.argument("item", StringArgumentType.greedyString())
-								.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(FireGuard.config.restrictedItems, builder))
+						.then(Commands.literal("remove").then(Commands.argument("item", StringArgument.greedyString())
+								.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(FireGuard.config.restrictedItems, builder)))
 								.executes(ctx -> {
-									String item = StringArgumentType.getString(ctx, "item").trim();
+									String item = StringArgument.getString(ctx, "item").trim();
 									if (!FireGuard.config.restrictedItems.remove(item)) {
 										ctx.getSource().sendFailure(Component.literal(item + " is not in the restricted items list"));
 										return 0;

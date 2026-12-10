@@ -1,4 +1,4 @@
-# FireGuard 1.1.0 (Fabric, Minecraft 26.3)
+# FireGuard 1.2.0 (Fabric, Minecraft 26.4)
 
 Stops chosen players from **picking up, crafting, using or carrying** TNT, flint and steel
 and other fire/explosive items. **Server-side only**: install it on the server (or in
