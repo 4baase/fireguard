@@ -2,8 +2,9 @@ name: Build and release
 
 # - Every push to main and every pull request: build the mod and attach the jar to the run
 #   (Actions tab -> the run -> "Artifacts").
-# - Publishing a release on GitHub with a tag like v1.2.0 (or pushing that tag): build with
-#   version 1.2.0 and attach the jar to the release (creating the release if needed).
+# - Publishing a release on GitHub (any tag name, e.g. 26.4 or v1.2.0), or pushing a v* tag:
+#   build and attach the jar to that release (creating the release if needed).
+#   A tag like v1.2.0 sets the version to 1.2.0; any other tag uses the version in gradle.properties.
 on:
   push:
     branches: [main]
@@ -48,7 +49,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
